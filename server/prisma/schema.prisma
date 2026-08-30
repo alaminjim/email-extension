@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  scans     Scan[]
+  createdAt DateTime @default(now())
+}
+
+model Scan {
+  id         String        @id @default(cuid())
+  userId     String?
+  user       User?         @relation(fields: [userId], references: [id])
+  url        String
+  pageTitle  String?
+  emailCount Int           @default(0)
+  results    EmailResult[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+model EmailResult {
+  id        String   @id @default(cuid())
+  scanId    String
+  scan      Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  name      String?
+  email     String
+  createdAt DateTime @default(now())
+
+  @@unique([scanId, email])
+}
